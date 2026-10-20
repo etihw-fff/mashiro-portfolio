@@ -1,0 +1,19 @@
+{
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.fixAll.stylelint": "explicit"
+  },
+  "stylelint.validate": ["css", "scss"],
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "workbench.editor.customLabels.enabled": true,
+  "workbench.editor.customLabels.patterns": {
+    "**/app/**/page.tsx": "${dirname}/page.tsx",
+    "**/app/**/layout.tsx": "${dirname}/layout.tsx",
+    "**/app/**/loading.tsx": "${dirname}/loading.tsx",
+    "**/app/**/error.tsx": "${dirname}/error.tsx",
+    "**/app/**/not-found.tsx": "${dirname}/not-found.tsx",
+    "**/app/**/route.ts": "${dirname}/route.ts"
+  }
+}

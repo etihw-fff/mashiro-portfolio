@@ -1,0 +1,32 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+
+# production
+/build/
+
+# tests
+/coverage/
+/playwright-report/
+/test-results/
+
+# storybook
+/storybook-static/
+
+# local environment files
+.env*
+!.env.example
+
+# debug
+npm-debug.log*
+
+# misc
+.DS_Store
+*.pem
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
