@@ -3,4 +3,6 @@
 body {
   font-family: var(--font-dm-mono), monospace;
   font-weight: 500;
+  background-color: #0f0f0f;
+  color: #fff;
 }

@@ -29,8 +29,9 @@ function getSiteUrl(): string | undefined {
 }
 
 export const siteConfig = {
-  name: "Next.js App",
-  description: "",
+  name: "mashiro Portfolio",
+  description:
+    "工藤真白のポートフォリオサイトです。これまでに手がけた作品や、制作に込めたアイデアを紹介しています。",
   basePath,
   url: getSiteUrl(),
 } as const;
