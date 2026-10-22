@@ -23,6 +23,8 @@ export function GalleryCard({ title, src, url, handleClick }: GalleryCardProps) 
             sizes="350px"
             className="object-cover"
             data-testid="gallery-image"
+            loading="eager"
+            data-parallax-image
           />
         </span>
 
