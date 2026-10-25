@@ -7,6 +7,7 @@ const ORIGINAL_COUNT = 4;
 const ORIGINAL_WIDTH = ORIGINAL_COUNT * CARD_STEP;
 
 const cards = (page: Page) => page.locator("main ul > li");
+const cardButtons = (page: Page) => page.locator("main ul > li > button");
 
 async function getCardX(page: Page): Promise<number> {
   const box = await cards(page).first().boundingBox();
@@ -18,13 +19,11 @@ async function getCardX(page: Page): Promise<number> {
   return box.x;
 }
 
-// 元の4作品を1セットとした循環位置
 async function getPhase(page: Page): Promise<number> {
   const x = await getCardX(page);
   return ((-x % ORIGINAL_WIDTH) + ORIGINAL_WIDTH) % ORIGINAL_WIDTH;
 }
 
-// GSAPの移動が停止するまで待つ
 async function waitForMotionToStop(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const card = document.querySelector("main ul > li");
@@ -50,7 +49,6 @@ async function waitForMotionToStop(page: Page): Promise<void> {
       }
 
       if (stableFrames >= 12) return;
-
       previousX = currentX;
     }
 
@@ -58,7 +56,6 @@ async function waitForMotionToStop(page: Page): Promise<void> {
   });
 }
 
-// 表示中のカードの順番・Gap・画面の連続性を確認
 async function expectContinuousGallery(page: Page): Promise<void> {
   const viewportWidth = page.viewportSize()?.width;
 
@@ -103,11 +100,9 @@ async function expectContinuousGallery(page: Page): Promise<void> {
       throw new Error("比較対象のカードを取得できません");
     }
 
-    // カード間のGapが20pxであること
     const actualGap = next.left - current.right;
     expect(Math.abs(actualGap - GAP)).toBeLessThan(2);
 
-    // A → B → C → D → A の順番であること
     const currentId = Number(current.label.match(/Project (\d+)/)?.[1]);
     const nextId = Number(next.label.match(/Project (\d+)/)?.[1]);
 
@@ -115,6 +110,37 @@ async function expectContinuousGallery(page: Page): Promise<void> {
     expect(currentId).toBeLessThanOrEqual(ORIGINAL_COUNT);
     expect(nextId).toBe((currentId % ORIGINAL_COUNT) + 1);
   }
+}
+
+async function getFocusedCard(page: Page): Promise<{
+  label: string;
+  left: number;
+  right: number;
+  viewportWidth: number;
+} | null> {
+  return page.evaluate(() => {
+    const button = document.activeElement;
+    if (!(button instanceof HTMLButtonElement)) return null;
+    if (!button.matches("main ul > li > button")) return null;
+
+    const rect = button.getBoundingClientRect();
+    return {
+      label: button.getAttribute("aria-label") ?? "",
+      left: rect.left,
+      right: rect.right,
+      viewportWidth: window.innerWidth,
+    };
+  });
+}
+
+async function expectFocusedCardVisible(page: Page): Promise<void> {
+  await expect
+    .poll(async () => {
+      const focused = await getFocusedCard(page);
+      if (!focused) return false;
+      return focused.left >= -2 && focused.right <= focused.viewportWidth + 2;
+    })
+    .toBe(true);
 }
 
 test.describe("InfiniteGallery", () => {
@@ -140,10 +166,8 @@ test.describe("InfiniteGallery", () => {
 
       if (!box) continue;
 
-      // 最初のカードが画面左端にある
       expect(Math.abs(box.x)).toBeLessThan(3);
 
-      // カード全体が画面の縦中央にある
       const cardCenterY = box.y + box.height / 2;
       expect(Math.abs(cardCenterY - 450)).toBeLessThan(3);
     }
@@ -172,15 +196,12 @@ test.describe("InfiniteGallery", () => {
     await page.mouse.down();
     await page.mouse.move(100, 450, { steps: 12 });
 
-    // ドラッグ中にカードが左へ移動している
     await expect.poll(() => getCardX(page)).toBeLessThan(initialX - 50);
 
     const releasePhase = await getPhase(page);
 
     await page.mouse.up();
 
-    // マウスを離した後も慣性で移動する
-    // ブラウザごとに慣性の距離が異なるため、固定の3pxは要求しない
     await expect
       .poll(async () => {
         const phase = await getPhase(page);
@@ -192,14 +213,12 @@ test.describe("InfiniteGallery", () => {
 
     await waitForMotionToStop(page);
 
-    // カード間隔ごとの位置へ強制的に吸着していない
     const phase = await getPhase(page);
     const remainder = phase % CARD_STEP;
     const distanceToSnap = Math.min(remainder, CARD_STEP - remainder);
 
     expect(distanceToSnap).toBeGreaterThan(1);
 
-    // 右方向へのドラッグも可能
     const beforeRight = await getPhase(page);
 
     await page.mouse.move(150, 450);
@@ -220,7 +239,6 @@ test.describe("InfiniteGallery", () => {
 
     await page.mouse.move(180, 450);
 
-    // 左方向へ1周以上移動
     for (let i = 0; i < 18; i++) {
       await page.mouse.wheel(0, 1000);
     }
@@ -228,7 +246,6 @@ test.describe("InfiniteGallery", () => {
     await waitForMotionToStop(page);
     await expectContinuousGallery(page);
 
-    // 右方向へ1周以上移動
     for (let i = 0; i < 36; i++) {
       await page.mouse.wheel(0, -1000);
     }
@@ -279,11 +296,9 @@ test.describe("InfiniteGallery", () => {
   test("ホイールとドラッグを切り替えても位置が飛ばない", async ({ page }) => {
     await page.mouse.move(200, 450);
 
-    // ホイールで移動
     await page.mouse.wheel(0, 400);
     await waitForMotionToStop(page);
 
-    // ドラッグでさらに移動
     await page.mouse.down();
     await page.mouse.move(90, 450, { steps: 12 });
     await page.mouse.up();
@@ -292,21 +307,17 @@ test.describe("InfiniteGallery", () => {
 
     const before = await getPhase(page);
 
-    // ドラッグ終了位置から再びホイール移動
     await page.mouse.wheel(0, 200);
     await waitForMotionToStop(page);
 
     const after = await getPhase(page);
     const movement = (((after - before) % ORIGINAL_WIDTH) + ORIGINAL_WIDTH) % ORIGINAL_WIDTH;
 
-    // 正しい方向へ動き、過去の位置へ大きく飛ばないこと
-    // 実際の移動量にブラウザ差があるため40pxへの厳密な一致は要求しない
     expect(movement).toBeGreaterThan(5);
     expect(movement).toBeLessThan(100);
 
     await expectContinuousGallery(page);
 
-    // 慣性移動中にホイールへ切り替える
     await page.mouse.move(260, 450);
     await page.mouse.down();
     await page.mouse.move(60, 450, { steps: 8 });
@@ -316,5 +327,117 @@ test.describe("InfiniteGallery", () => {
     await waitForMotionToStop(page);
 
     await expectContinuousGallery(page);
+  });
+
+  test("Tab移動の対象は、複製されたカードのうち1枚だけ", async ({ page }) => {
+    await expect(cardButtons(page)).toHaveCount(8);
+    await expect(page.locator('main ul > li > button[tabindex="0"]')).toHaveCount(1);
+    await expect(page.locator('main ul > li > button[tabindex="-1"]')).toHaveCount(7);
+
+    await page.keyboard.press("Tab");
+    await expect(cardButtons(page).first()).toBeFocused();
+  });
+
+  test("右矢印キーで作品の順番どおり無限に移動し、選択カードが画面内に表示される", async ({
+    page,
+  }) => {
+    await page.keyboard.press("Tab");
+
+    for (let i = 1; i <= 12; i++) {
+      await page.keyboard.press("ArrowRight");
+
+      const expectedTitle = `Project ${(i % ORIGINAL_COUNT) + 1}の詳細を表示`;
+      await expect.poll(async () => (await getFocusedCard(page))?.label ?? "").toBe(expectedTitle);
+
+      await waitForMotionToStop(page);
+      await expectFocusedCardVisible(page);
+    }
+
+    await expectContinuousGallery(page);
+  });
+
+  test("左矢印キーでも逆順に循環し、選択カードが画面内に表示される", async ({ page }) => {
+    await page.keyboard.press("Tab");
+
+    for (let i = 1; i <= 8; i++) {
+      await page.keyboard.press("ArrowLeft");
+      const expectedNumber = ((ORIGINAL_COUNT - (i % ORIGINAL_COUNT)) % ORIGINAL_COUNT) + 1;
+      await expect
+        .poll(async () => (await getFocusedCard(page))?.label ?? "")
+        .toBe(`Project ${expectedNumber}の詳細を表示`);
+
+      await waitForMotionToStop(page);
+      await expectFocusedCardVisible(page);
+    }
+
+    await expectContinuousGallery(page);
+  });
+
+  test("ホイール後にTabを押しても、表示中のカードへフォーカスする", async ({ page }) => {
+    await page.mouse.move(180, 450);
+    await page.mouse.wheel(0, 1100);
+    await waitForMotionToStop(page);
+
+    await expect(page.locator('main ul > li > button[tabindex="0"]')).toHaveCount(1);
+    await page.keyboard.press("Tab");
+
+    const focused = await getFocusedCard(page);
+    expect(focused).not.toBeNull();
+    expect((focused?.right ?? 0) > 0 && (focused?.left ?? Infinity) < 1440).toBe(true);
+  });
+
+  test("矢印キーからホイールに切り替えても位置が飛ばない", async ({ page }) => {
+    await page.keyboard.press("Tab");
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press("ArrowRight");
+    }
+    await waitForMotionToStop(page);
+
+    const before = await getPhase(page);
+
+    await page.mouse.move(180, 450);
+    await page.mouse.wheel(0, 500);
+    await waitForMotionToStop(page);
+
+    const after = await getPhase(page);
+    const movement = (((after - before) % ORIGINAL_WIDTH) + ORIGINAL_WIDTH) % ORIGINAL_WIDTH;
+
+    expect(movement).toBeGreaterThan(5);
+    expect(movement).toBeLessThan(200);
+    await expectContinuousGallery(page);
+  });
+
+  test("Enterキーで選択中のカードの詳細を開ける", async ({ page }) => {
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("ArrowRight");
+    await waitForMotionToStop(page);
+    await page.keyboard.press("Enter");
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAccessibleName("Project 2");
+  });
+
+  test("Spaceキーでも選択中のカードの詳細を開ける", async ({ page }) => {
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Space");
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAccessibleName("Project 1");
+  });
+
+  test("画面幅変更後もキーボード操作を継続できる", async ({ page }) => {
+    await page.setViewportSize({ width: 3840, height: 900 });
+    await expect(cardButtons(page)).toHaveCount(12);
+    await expect(page.locator('main ul > li > button[tabindex="0"]')).toHaveCount(1);
+
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("ArrowRight");
+
+    await expect
+      .poll(async () => (await getFocusedCard(page))?.label ?? "")
+      .toBe("Project 2の詳細を表示");
+    await expectFocusedCardVisible(page);
   });
 });
