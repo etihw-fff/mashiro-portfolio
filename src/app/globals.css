@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+:root {
+  --gallery-card-width: clamp(260px, calc(237.06px + 5.882vw), 350px);
+}
+
 body {
   font-family: var(--font-dm-mono), monospace;
   font-weight: 500;
