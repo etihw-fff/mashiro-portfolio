@@ -13,9 +13,9 @@ export function GalleryCard({ title, src, url, handleClick }: GalleryCardProps) 
         type="button"
         aria-label={`${title}の詳細を表示`}
         onClick={() => handleClick(title, url)}
-        className="group block w-87.5 cursor-pointer text-left select-none focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="group block w-(--gallery-card-width) cursor-pointer text-left select-none focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        <span className="relative block h-125 w-full">
+        <span className="relative block aspect-7/10 w-full">
           <Image
             src={src}
             alt=""

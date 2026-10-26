@@ -47,11 +47,17 @@ export function horizontalLoop(
   const pixelsPerSecond = speed * 100;
   const paddingRight = config.paddingRight ?? 0;
 
-  const startX = firstItem.offsetLeft;
+  gsap.set(items, {
+    x: 0,
+    xPercent: 0,
+  });
 
-  const totalWidth = lastItem.offsetLeft - startX + lastItem.offsetWidth + paddingRight;
+  const firstRect = firstItem.getBoundingClientRect();
+  const lastRect = lastItem.getBoundingClientRect();
 
-  if (items.some((item) => item.offsetWidth <= 0) || totalWidth <= 0) {
+  const totalWidth = lastRect.left - firstRect.left + lastRect.width + paddingRight;
+
+  if (items.some((item) => item.getBoundingClientRect().width <= 0) || totalWidth <= 0) {
     throw new Error("カードのサイズを取得できません");
   }
 
@@ -65,21 +71,17 @@ export function horizontalLoop(
     },
   }) as HorizontalLoopTimeline;
 
-  gsap.set(items, {
-    x: 0,
-    xPercent: 0,
-  });
-
   items.forEach((item) => {
-    const itemWidth = item.offsetWidth;
+    const rect = item.getBoundingClientRect();
 
-    const distanceToStart = item.offsetLeft - startX;
+    const itemWidth = rect.width;
+    const distanceToStart = rect.left - firstRect.left;
     const distanceToLoop = distanceToStart + itemWidth;
 
     timeline.to(
       item,
       {
-        xPercent: (-distanceToLoop / itemWidth) * 100,
+        x: -distanceToLoop,
         duration: distanceToLoop / pixelsPerSecond,
       },
       0,
@@ -88,10 +90,10 @@ export function horizontalLoop(
     timeline.fromTo(
       item,
       {
-        xPercent: ((totalWidth - distanceToLoop) / itemWidth) * 100,
+        x: totalWidth - distanceToLoop,
       },
       {
-        xPercent: 0,
+        x: 0,
         duration: (totalWidth - distanceToLoop) / pixelsPerSecond,
         immediateRender: false,
       },
