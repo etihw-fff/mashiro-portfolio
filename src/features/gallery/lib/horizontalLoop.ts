@@ -114,14 +114,15 @@ export function horizontalLoop(
     const align = () => {
       if (!draggable) return;
 
-      const distance = draggable.startX - draggable.x;
+      // 縦方向のドラッグ量を横方向のループ進行量に変換
+      const distance = draggable.startY - draggable.y;
 
       timeline.progress(wrap(startProgress + distance / totalWidth));
     };
 
     draggable = Draggable.create(proxy, {
       trigger: container,
-      type: "x",
+      type: "y",
       dragClickables: true,
       minimumMovement: 4,
       inertia: true,
@@ -136,7 +137,7 @@ export function horizontalLoop(
         startProgress = timeline.progress();
 
         gsap.set(proxy, {
-          x: -startProgress * totalWidth,
+          y: -startProgress * totalWidth,
         });
       },
 

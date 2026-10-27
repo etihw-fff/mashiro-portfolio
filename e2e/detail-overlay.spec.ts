@@ -156,10 +156,10 @@ test.describe("DetailOverlay", () => {
 
     const before = await getFirstCardX(page);
 
-    await page.mouse.move(150, 450);
+    await page.mouse.move(150, 500);
     await page.mouse.wheel(0, 900);
     await page.mouse.down();
-    await page.mouse.move(50, 450, { steps: 10 });
+    await page.mouse.move(150, 390, { steps: 10 });
     await page.mouse.up();
 
     await page.waitForTimeout(550);
