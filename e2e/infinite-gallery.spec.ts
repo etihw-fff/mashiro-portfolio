@@ -180,7 +180,6 @@ test.describe("InfiniteGallery", () => {
     for (const item of cases) {
       await page.setViewportSize({ width: item.width, height: 900 });
 
-      // リサイズではなく、その画面幅での初回表示を確認する
       await page.reload();
       await expect(cards(page)).toHaveCount(item.count);
 
@@ -224,9 +223,9 @@ test.describe("InfiniteGallery", () => {
     const cardStep = await getCardStep(page);
     const initialX = await getCardX(page);
 
-    await page.mouse.move(260, 550);
+    await page.mouse.move(260, 450);
     await page.mouse.down();
-    await page.mouse.move(260, 390, { steps: 12 });
+    await page.mouse.move(100, 450, { steps: 12 });
 
     await expect.poll(() => getCardX(page)).toBeLessThan(initialX - 50);
 
@@ -253,9 +252,9 @@ test.describe("InfiniteGallery", () => {
 
     const beforeRight = await getPhase(page);
 
-    await page.mouse.move(150, 400);
+    await page.mouse.move(150, 450);
     await page.mouse.down();
-    await page.mouse.move(150, 510, { steps: 10 });
+    await page.mouse.move(260, 450, { steps: 10 });
 
     const afterRight = await getPhase(page);
 
@@ -334,9 +333,9 @@ test.describe("InfiniteGallery", () => {
     await page.mouse.wheel(0, 400);
     await waitForMotionToStop(page);
 
-    await page.mouse.move(200, 500);
+    await page.mouse.move(200, 450);
     await page.mouse.down();
-    await page.mouse.move(200, 390, { steps: 12 });
+    await page.mouse.move(90, 450, { steps: 12 });
     await page.mouse.up();
 
     await waitForMotionToStop(page);
@@ -354,9 +353,9 @@ test.describe("InfiniteGallery", () => {
 
     await expectContinuousGallery(page);
 
-    await page.mouse.move(260, 550);
+    await page.mouse.move(260, 450);
     await page.mouse.down();
-    await page.mouse.move(260, 350, { steps: 8 });
+    await page.mouse.move(60, 450, { steps: 8 });
     await page.mouse.up();
 
     await page.mouse.wheel(0, 300);
@@ -489,8 +488,6 @@ test.describe("InfiniteGallery", () => {
     await expectFocusedCardVisible(page);
   });
 
-  // ここからレスポンシブ対応の追加テスト
-
   test("リサイズ時にカード幅と複製枚数が更新される", async ({ page }) => {
     const cases = [
       { width: 390, cardWidth: 260, count: 4 },
@@ -542,7 +539,6 @@ test.describe("InfiniteGallery", () => {
 
     await expectContinuousGallery(page);
 
-    // 再度拡大した場合も同じ位置を引き継ぐ
     await page.setViewportSize({ width: 1920, height: 900 });
     await expect(cards(page)).toHaveCount(8);
     await waitForMotionToStop(page);

@@ -109,20 +109,24 @@ export function horizontalLoop(
     const proxy = document.createElement("div");
     const wrap = gsap.utils.wrap(0, 1);
 
+    const verticalDrag = window.matchMedia("(pointer: coarse)").matches;
+    const dragType = verticalDrag ? "y" : "x";
+
     let startProgress = 0;
 
     const align = () => {
       if (!draggable) return;
 
-      // 縦方向のドラッグ量を横方向のループ進行量に変換
-      const distance = draggable.startY - draggable.y;
+      const distance = verticalDrag
+        ? draggable.startY - draggable.y
+        : draggable.startX - draggable.x;
 
       timeline.progress(wrap(startProgress + distance / totalWidth));
     };
 
     draggable = Draggable.create(proxy, {
       trigger: container,
-      type: "y",
+      type: dragType,
       dragClickables: true,
       minimumMovement: 4,
       inertia: true,
@@ -136,9 +140,10 @@ export function horizontalLoop(
 
         startProgress = timeline.progress();
 
-        gsap.set(proxy, {
-          y: -startProgress * totalWidth,
-        });
+        gsap.set(
+          proxy,
+          verticalDrag ? { y: -startProgress * totalWidth } : { x: -startProgress * totalWidth },
+        );
       },
 
       onDrag: align,
