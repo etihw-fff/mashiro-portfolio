@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   poweredByHeader: false,
 
-  allowedDevOrigins: ["192.168.0.12"],
+  allowedDevOrigins: ["192.168.0.13"],
 };
 
 export default nextConfig;

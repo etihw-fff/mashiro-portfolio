@@ -10,3 +10,15 @@ body {
   background-color: #0f0f0f;
   color: #fff;
 }
+
+[data-gallery-focus-target] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[data-gallery-input="pointer"] [data-gallery-focus-target]:focus-visible {
+  outline: none;
+}
+
+html[data-gallery-input="keyboard"] .group:focus-visible [data-gallery-caption] {
+  opacity: 1;
+}

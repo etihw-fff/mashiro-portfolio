@@ -2,7 +2,7 @@
 
 import type { GalleryData } from "../types";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { GalleryCard } from "@/components/GalleryCard/GalleryCard";
 
@@ -43,6 +43,30 @@ export function InfiniteGallery({ data }: { data: GalleryData[] }) {
     },
     [width],
   );
+
+  useEffect(() => {
+    const root = document.documentElement;
+
+    const handlePointerDown = () => {
+      root.dataset.galleryInput = "pointer";
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (["Shift", "Control", "Alt", "Meta"].includes(event.key)) return;
+
+      root.dataset.galleryInput = "keyboard";
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown, true);
+    window.addEventListener("keydown", handleKeyDown, true);
+
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown, true);
+      window.removeEventListener("keydown", handleKeyDown, true);
+
+      root.removeAttribute("data-gallery-input");
+    };
+  }, []);
 
   const isMeasured = measured.viewportWidth === width && measured.cardWidth > 0;
 

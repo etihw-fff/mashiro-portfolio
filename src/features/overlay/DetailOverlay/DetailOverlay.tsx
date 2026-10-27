@@ -55,6 +55,7 @@ export function DetailOverlay({ title, url, handleBack }: DetailOverlayProps) {
             target="_blank"
             rel="noopener noreferrer"
             tabIndex={0}
+            data-gallery-focus-target
             className="w-fit cursor-pointer text-[1em] underline focus-visible:outline-2 focus-visible:outline-offset-4"
           >
             {title}
@@ -68,6 +69,7 @@ export function DetailOverlay({ title, url, handleBack }: DetailOverlayProps) {
         <button
           type="button"
           tabIndex={0}
+          data-gallery-focus-target
           onClick={closeOverlay}
           className="mt-3 w-fit cursor-pointer text-[1em] focus-visible:outline-2 focus-visible:outline-offset-4"
         >
