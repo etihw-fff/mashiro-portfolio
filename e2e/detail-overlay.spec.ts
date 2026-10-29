@@ -52,7 +52,7 @@ test.describe("DetailOverlay", () => {
     const link = overlay.getByRole("link", { name: "Project 2" });
     await expect(link).toHaveAttribute("href", "https://example.com/2");
     await expect(link).toHaveAttribute("target", "_blank");
-    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(link).toHaveAttribute("rel", "noreferrer");
     await expect(overlay.getByRole("button", { name: "[back]" })).toBeVisible();
   });
 

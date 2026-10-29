@@ -67,7 +67,7 @@ describe("DetailOverlay", () => {
     const link = screen.getByRole("link", { name: "Project 1" });
     expect(link).toHaveAttribute("href", "https://example.com/1");
     expect(link).toHaveAttribute("target", "_blank");
-    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(link).toHaveAttribute("rel", "noreferrer");
   });
 
   test("戻るボタンが表示される", () => {
@@ -126,5 +126,11 @@ describe("DetailOverlay", () => {
 
     expect(title.tagName).toBe("SPAN");
     expect(screen.queryByRole("link", { name: "Project 1" })).not.toBeInTheDocument();
+  });
+
+  test("URLがない場合もダイアログに作品タイトルが設定される", () => {
+    render(<DetailOverlay {...props} url={undefined} />);
+
+    expect(screen.getByRole("dialog", { name: "Project 1" })).toBeInTheDocument();
   });
 });
