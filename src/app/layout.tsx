@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { DM_Mono } from "next/font/google";
@@ -9,7 +9,42 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: siteConfig.name,
-  description: siteConfig.description || undefined,
+  description: siteConfig.description,
+
+  ...(siteConfig.url
+    ? {
+        metadataBase: new URL(siteConfig.url),
+        alternates: {
+          canonical: siteConfig.url,
+        },
+      }
+    : {}),
+
+  openGraph: {
+    title: siteConfig.name,
+    description: siteConfig.description,
+    siteName: siteConfig.name,
+    type: "website",
+    locale: "ja_JP",
+    ...(siteConfig.url ? { url: siteConfig.url } : {}),
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.name,
+    description: siteConfig.description,
+  },
+
+  appleWebApp: {
+    capable: true,
+    title: siteConfig.name,
+    statusBarStyle: "black",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0f0f0f",
+  colorScheme: "dark",
 };
 
 type RootLayoutProps = Readonly<{
