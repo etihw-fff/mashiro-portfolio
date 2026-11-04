@@ -4,6 +4,7 @@ import { InfiniteGallery } from "@/features/gallery/InfiniteGallery/InfiniteGall
 export default function HomePage() {
   return (
     <main>
+      <h1 className="fixed p-6 text-[1em] font-medium">MASHIRO PORTFOLIO</h1>
       <InfiniteGallery data={galleryData} />
     </main>
   );
