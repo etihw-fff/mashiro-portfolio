@@ -111,6 +111,7 @@ export function InfiniteGallery({ data }: { data: GalleryData[] }) {
     <>
       <ul
         ref={measureList}
+        inert={!introComplete}
         className={`flex h-dvh items-center gap-x-5 overflow-hidden ${
           introComplete ? "" : "**:data-gallery-reveal:[clip-path:inset(100%_0_0_0)]"
         }`}

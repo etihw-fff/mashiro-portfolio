@@ -40,6 +40,8 @@ test.describe("DetailOverlay", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await expect(cardButtons(page)).toHaveCount(8);
+
+    await expect(page.locator("main ul")).not.toHaveAttribute("inert");
   });
 
   test("クリックした作品の情報を表示する", async ({ page }) => {
