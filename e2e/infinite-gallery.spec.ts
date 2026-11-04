@@ -165,8 +165,9 @@ test.describe("InfiniteGallery", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await expect(cards(page)).toHaveCount(8);
-  });
 
+    await expect(page.locator("main ul")).not.toHaveAttribute("inert");
+  });
   test("初期位置・縦中央・画面幅に応じたカードサイズと枚数", async ({ page }) => {
     const cases = [
       { width: 390, cardWidth: 260, count: 4 },
@@ -223,15 +224,36 @@ test.describe("InfiniteGallery", () => {
     const cardStep = await getCardStep(page);
     const initialX = await getCardX(page);
 
+    await page.evaluate(() => {
+      document.addEventListener(
+        "pointerup",
+        () => {
+          const card = document.querySelector("main ul > li");
+          if (!card) return;
+
+          document.documentElement.dataset.releaseX = String(card.getBoundingClientRect().left);
+        },
+        { capture: true, once: true },
+      );
+    });
+
     await page.mouse.move(260, 450);
     await page.mouse.down();
+    await page.mouse.move(200, 450, { steps: 6 });
+
+    await page.waitForTimeout(120);
+
     await page.mouse.move(100, 450, { steps: 12 });
-
-    await expect.poll(() => getCardX(page)).toBeLessThan(initialX - 50);
-
-    const releasePhase = await getPhase(page);
-
     await page.mouse.up();
+
+    const releaseXText = await page.locator("html").getAttribute("data-release-x");
+    expect(releaseXText).not.toBeNull();
+
+    const releaseX = Number(releaseXText);
+
+    expect(releaseX).toBeLessThan(initialX - 50);
+
+    const releasePhase = ((-releaseX % originalWidth) + originalWidth) % originalWidth;
 
     await expect
       .poll(async () => {
