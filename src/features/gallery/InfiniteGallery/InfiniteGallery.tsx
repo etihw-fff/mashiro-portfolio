@@ -2,6 +2,7 @@
 
 import type { GalleryData } from "../types";
 
+import gsap from "gsap";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { GalleryCard } from "@/components/GalleryCard/GalleryCard";
@@ -84,9 +85,36 @@ export function InfiniteGallery({ data }: { data: GalleryData[] }) {
 
   useGalleryMotion(listRef, isMeasured ? width : 0, adjustedData.length);
 
+  const [introComplete, setIntroComplete] = useState(false);
+
+  useEffect(() => {
+    if (!isMeasured || introComplete) return;
+
+    const list = listRef.current;
+    if (!list) return;
+
+    const targets = list.querySelectorAll<HTMLElement>("[data-gallery-reveal]");
+
+    const animation = gsap.to(targets, {
+      clipPath: "inset(0% 0% 0% 0%)",
+      duration: 1.2,
+      ease: "power2.out",
+      stagger: 0.1,
+      onComplete: () => setIntroComplete(true),
+    });
+
+    return () => {
+      animation.kill();
+    };
+  }, [isMeasured, introComplete]);
   return (
     <>
-      <ul ref={measureList} className="flex h-dvh items-center gap-x-5 overflow-hidden">
+      <ul
+        ref={measureList}
+        className={`flex h-dvh items-center gap-x-5 overflow-hidden ${
+          introComplete ? "" : "**:data-gallery-reveal:[clip-path:inset(100%_0_0_0)]"
+        }`}
+      >
         {adjustedData.map((project, i) => (
           <GalleryCard key={`${project.id}-${i}`} {...project} handleClick={handleCardClick} />
         ))}
