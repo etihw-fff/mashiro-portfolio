@@ -33,7 +33,7 @@ export function GalleryCard({ title, src, url, handleClick }: GalleryCardProps) 
         onPointerLeave={handlePressEnd}
         className="group block w-(--gallery-card-width) cursor-pointer text-left select-none focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        <span className="relative block aspect-7/10 w-full">
+        <span data-gallery-reveal className="relative block aspect-7/10 w-full">
           <Image
             src={src}
             alt=""
