@@ -3,26 +3,38 @@ import type { GalleryData } from "../features/gallery/types";
 export const galleryData: GalleryData[] = [
   {
     id: 1,
-    title: "Project 1",
+    title: "Hoofprints of Great Horses",
     src: "/works/works1.webp",
-    url: "https://example.com/1",
+    url: "https://kudomashiro.me/hoofprints-of-great-horses/",
   },
   {
     id: 2,
-    title: "Project 2",
+    title: "RasterTerm",
     src: "/works/works2.webp",
-    url: "https://example.com/2",
+    url: "https://github.com/etihw-fff/rasterterm",
   },
   {
     id: 3,
-    title: "Project 3",
+    title: "名馬の蹄跡",
     src: "/works/works3.webp",
-    url: "https://example.com/3",
+    url: "https://www.kyoto-art.ac.jp/t/graduationworks/detail/20961/",
   },
   {
     id: 4,
-    title: "Project 4",
+    title: "TNA - host",
     src: "/works/works4.webp",
-    url: "https://example.com/4",
+    url: "",
+  },
+  {
+    id: 5,
+    title: "TNA - user",
+    src: "/works/works5.webp",
+    url: "",
+  },
+  {
+    id: 6,
+    title: "TNA - admin",
+    src: "/works/works6.webp",
+    url: "",
   },
 ];

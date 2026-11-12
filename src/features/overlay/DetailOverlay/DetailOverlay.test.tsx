@@ -125,6 +125,7 @@ describe("DetailOverlay", () => {
     const title = screen.getByText("Project 1");
 
     expect(title.tagName).toBe("SPAN");
+    expect(title).not.toHaveClass("cursor-pointer");
     expect(screen.queryByRole("link", { name: "Project 1" })).not.toBeInTheDocument();
   });
 

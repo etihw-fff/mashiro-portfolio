@@ -40,7 +40,10 @@ export default defineConfig({
     // 静的書き出しではnext startを使えないため、E2Eは開発サーバーで実行する。
     command: "npm run dev",
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    env: {
+      PLAYWRIGHT_TEST: "1",
+    },
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });
