@@ -62,7 +62,7 @@ export function DetailOverlay({ title, url, handleBack }: DetailOverlayProps) {
         ) : (
           <span
             id={titleId}
-            className="w-fit cursor-pointer text-[1em] focus-visible:outline-2 focus-visible:outline-offset-4"
+            className="w-fit text-[1em] focus-visible:outline-2 focus-visible:outline-offset-4"
           >
             {title}
           </span>
