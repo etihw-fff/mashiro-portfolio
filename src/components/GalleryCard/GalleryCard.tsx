@@ -43,6 +43,7 @@ export function GalleryCard({ title, src, url, handleClick }: GalleryCardProps) 
             data-testid="gallery-image"
             loading="eager"
             data-parallax-image
+            placeholder="blur"
           />
         </span>
 

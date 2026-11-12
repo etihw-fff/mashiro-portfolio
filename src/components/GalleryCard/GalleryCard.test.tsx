@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import works1 from "@/assets/works/works1.webp";
+
 import { GalleryCard } from "./GalleryCard";
 
 const handleClick = jest.fn();
@@ -8,7 +10,7 @@ const handleClick = jest.fn();
 const args = {
   id: 1,
   title: "Project 1",
-  src: "/works/works1.webp",
+  src: works1,
   url: "https://example.com/1",
   handleClick: handleClick,
 };

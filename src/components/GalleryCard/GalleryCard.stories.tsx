@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { fn } from "storybook/test";
 
+import works1 from "@/assets/works/works1.webp";
+
 import { GalleryCard } from "./GalleryCard";
 
 const meta = {
@@ -25,7 +27,7 @@ export const Default: Story = {
   args: {
     id: 1,
     title: "Project 1",
-    src: "/works/works1.webp",
+    src: works1,
     url: "https://example.com/1",
   },
 };
