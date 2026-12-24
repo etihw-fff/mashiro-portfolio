@@ -20,8 +20,8 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "test:ci": "jest --ci --runInBand --passWithNoTests",
-    "test:e2e": "playwright test --project=chromium --pass-with-no-tests",
+    "test:ci": "jest --ci --runInBand",
+    "test:e2e": "playwright test --project=chromium",
     "test:e2e:all": "playwright test",
     "test:e2e:install": "playwright install",
     "storybook": "storybook dev -p 6006",
@@ -64,5 +64,11 @@
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
     "vite": "8.4.6"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "unrs-resolver@1.12.2": true,
+    "@parcel/watcher@2.6.0": true,
+    "fsevents@2.3.3": true
   }
 }
